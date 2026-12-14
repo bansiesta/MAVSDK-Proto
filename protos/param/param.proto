@@ -55,6 +55,14 @@ service ParamService {
      * Default is the autopilot component (1), and Version (0).
      */
     rpc SelectComponent(SelectComponentRequest) returns(SelectComponentResponse) { option (mavsdk.options.async_type) = SYNC; }
+    /*
+     * Clear the parameter cache of the selected component.
+     *
+     * Parameters are cached on disk so that GetAllParams can skip the download
+     * if they have not changed. After clearing the cache, the next GetAllParams
+     * downloads all parameters from the vehicle again.
+     */
+    rpc ClearCache(ClearCacheRequest) returns(ClearCacheResponse) { option (mavsdk.options.async_type) = SYNC; }
 }
 
 message GetParamIntRequest {
@@ -121,6 +129,11 @@ message SelectComponentRequest {
     ProtocolVersion protocol_version = 2; // Protocol version
 }
 
+message ClearCacheRequest {}
+message ClearCacheResponse {
+    ParamResult param_result = 1;
+}
+
 // Parameter version
 enum ProtocolVersion {
     PROTOCOL_VERSION_V1 = 0; // Original v1 version
@@ -133,6 +146,8 @@ enum ProtocolVersion {
 message IntParam {
     string name = 1; // Name of the parameter
     int32 value = 2; // Value of the parameter
+    int32 default_value = 3; // Default value of the parameter, only valid if has_default_value is set
+    bool has_default_value = 4; // Whether the default value is known
 }
 
 /*
@@ -141,6 +156,8 @@ message IntParam {
 message FloatParam {
     string name = 1; // Name of the parameter
     float value = 2; // Value of the parameter
+    float default_value = 3; // Default value of the parameter, only valid if has_default_value is set
+    bool has_default_value = 4; // Whether the default value is known
 }
 
 /*
